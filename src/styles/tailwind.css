@@ -1,0 +1,20 @@
+@import 'tailwindcss' source(none);
+@source '../**/*.{js,ts,jsx,tsx}';
+
+/* Safelist for runtime-generated Tailwind class names */
+@source inline("md:col-span-1");
+@source inline("md:col-span-2");
+@source inline("md:col-span-3");
+@source inline("bg-red-500");
+@source inline("bg-blue-500");
+@source inline("bg-pink-500");
+@source inline("bg-black");
+@source inline("bg-blue-600");
+@source inline("bg-red-600");
+@source inline("bg-gray-500");
+@source inline("text-green-600");
+@source inline("text-red-600");
+@source inline("dark:bg-white");
+@source inline("dark:text-black");
+
+@import 'tw-animate-css';
