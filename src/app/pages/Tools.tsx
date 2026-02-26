@@ -193,12 +193,12 @@ export function Tools() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-white">工具箱</h1>
+        <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white">工具箱</h1>
         <p className="mt-1 text-gray-600 dark:text-gray-400">常用在线工具与数据服务</p>
       </div>
 
       <Tabs defaultValue="qrcode" className="w-full">
-        <TabsList className="grid h-auto w-full auto-rows-fr grid-cols-3 gap-1 p-1 sm:grid-cols-6 lg:grid-cols-9 [&>[data-slot=tabs-trigger]]:h-8">
+        <TabsList className="flex h-auto w-full items-center justify-start gap-1 overflow-x-auto p-1 sm:grid sm:auto-rows-fr sm:grid-cols-6 sm:overflow-visible lg:grid-cols-9 [&>[data-slot=tabs-trigger]]:h-9 [&>[data-slot=tabs-trigger]]:min-w-[84px] [&>[data-slot=tabs-trigger]]:flex-none [&>[data-slot=tabs-trigger]]:px-3 sm:[&>[data-slot=tabs-trigger]]:min-w-0 sm:[&>[data-slot=tabs-trigger]]:flex-1">
           <TabsTrigger value="qrcode">二维码</TabsTrigger>
           <TabsTrigger value="translate">翻译</TabsTrigger>
           <TabsTrigger value="whois">Whois</TabsTrigger>
@@ -268,8 +268,8 @@ function QRCodeTool() {
         </div>
         <Button onClick={generate} className="w-full">生成二维码</Button>
         {qrCodeUrl ? (
-          <div className="flex justify-center rounded-lg bg-gray-50 p-8 dark:bg-gray-800">
-            <img src={qrCodeUrl} alt="二维码" className="h-64 w-64 rounded bg-white p-2" />
+          <div className="flex justify-center rounded-lg bg-gray-50 p-4 sm:p-8 dark:bg-gray-800">
+            <img src={qrCodeUrl} alt="二维码" className="h-52 w-52 rounded bg-white p-2 sm:h-64 sm:w-64" />
           </div>
         ) : null}
       </CardContent>
@@ -779,12 +779,12 @@ function GoldPriceTool() {
         )}
 
         {chartData.length > 0 ? (
-          <ChartContainer config={{ price: { label: '价格', color: 'var(--chart-1)' } }} className="h-64 w-full">
+          <ChartContainer config={{ price: { label: '价格', color: 'var(--chart-1)' } }} className="h-56 w-full sm:h-64">
             <LineChart data={chartData} margin={{ left: 12, right: 12, top: 8, bottom: 8 }}>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="time" minTickGap={24} />
               <YAxis
-                width={64}
+                width={48}
                 type="number"
                 domain={['dataMin', 'dataMax']}
                 tickCount={8}
@@ -996,12 +996,12 @@ function FuelPriceTool() {
         </div>
 
         {chartData.length > 0 ? (
-          <ChartContainer config={{ price: { label: '油价', color: 'var(--chart-2)' } }} className="h-64 w-full">
+          <ChartContainer config={{ price: { label: '油价', color: 'var(--chart-2)' } }} className="h-56 w-full sm:h-64">
             <LineChart data={chartData} margin={{ left: 12, right: 12, top: 8, bottom: 8 }}>
               <CartesianGrid vertical={false} />
               <XAxis dataKey="time" minTickGap={24} />
               <YAxis
-                width={64}
+                width={48}
                 type="number"
                 domain={['dataMin', 'dataMax']}
                 tickCount={8}
@@ -1262,7 +1262,7 @@ function HealthTool() {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <div className="space-y-1">
             <Label>身高(cm)</Label>
             <Input
@@ -1397,7 +1397,7 @@ function PasswordStrengthTool() {
                 <span>{score}/100</span>
               </div>
               <Progress value={score} />
-              <div className="mt-3 grid grid-cols-2 gap-2 text-xs text-gray-500">
+              <div className="mt-3 grid grid-cols-1 gap-2 text-xs text-gray-500 sm:grid-cols-2">
                 <span>熵值: {result.entropy}</span>
                 <span>破解时间: {result.timeToCrack || '-'}</span>
               </div>

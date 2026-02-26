@@ -1,4 +1,4 @@
-import { requestSixtyApi } from './client';
+import { normalizeExternalUrl, requestSixtyApi } from './client';
 
 interface SixtySecondsResponse {
   date: string;
@@ -180,7 +180,7 @@ export async function fetchAINewsData(): Promise<AINewsItem[]> {
   return (data.news || []).map((item) => ({
     title: item.title,
     summary: item.detail || '',
-    url: item.link || '#',
+    url: normalizeExternalUrl(item.link),
   }));
 }
 
@@ -278,6 +278,6 @@ export async function fetchEpicGamesData(): Promise<EpicGameItem[]> {
     isFreeNow: Boolean(item.is_free_now),
     freeStart: item.free_start || '',
     freeEnd: item.free_end || '',
-    link: item.link || '#',
+    link: normalizeExternalUrl(item.link),
   }));
 }

@@ -1,4 +1,4 @@
-import { requestSixtyApi } from './client';
+import { normalizeExternalUrl, requestSixtyApi } from './client';
 
 export type HotPlatformId =
   | 'weibo'
@@ -66,7 +66,7 @@ function normalizeEntry(platformId: HotPlatformId, item: any): HotListEntry {
   return {
     title: item.title || item.word || '未知标题',
     hot: hot || '-',
-    url: item.link || item.url || '#',
+    url: normalizeExternalUrl(item.link || item.url),
     platform,
     cover: typeof item.cover === 'string' ? item.cover : undefined,
   };

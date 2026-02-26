@@ -16,6 +16,32 @@ const API_BASE_URL = normalizeBaseUrl(
   import.meta.env.VITE_60S_API_BASE_URL || DEFAULT_API_BASE_URL,
 );
 
+export function normalizeExternalUrl(url?: string) {
+  if (!url) {
+    return '';
+  }
+
+  const value = String(url).trim();
+  if (!value) {
+    return '';
+  }
+
+  if (/^https?:\/\//i.test(value)) {
+    return value;
+  }
+
+  if (value.startsWith('//')) {
+    return `https:${value}`;
+  }
+
+  // Some APIs return bare domains without protocol, e.g. "www.example.com/path".
+  if (/^(www\.)?[\w-]+(\.[\w-]+)+(\/|$)/i.test(value)) {
+    return `https://${value.replace(/^\/+/, '')}`;
+  }
+
+  return '';
+}
+
 export function buildSixtyApiUrl(path: string, query?: Record<string, QueryValue>) {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;
   const url = new URL(`${API_BASE_URL}${normalizedPath}`);

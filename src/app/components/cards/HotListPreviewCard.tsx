@@ -5,6 +5,7 @@ import { getCachedData, setCachedData } from '../../utils/storage';
 import { Link } from 'react-router';
 import { Badge } from '../ui/badge';
 import { fetchHotListByPlatform } from '../../services/sixty-api/hotlist';
+import { normalizeExternalUrl } from '../../services/sixty-api/client';
 
 interface HotItem {
   title: string;
@@ -18,8 +19,20 @@ interface PlatformHot {
   items: HotItem[];
 }
 
+function normalizePlatformHot(data: PlatformHot[]) {
+  return (data || []).map((platform) => ({
+    ...platform,
+    items: (platform.items || []).map((item) => ({
+      ...item,
+      url: normalizeExternalUrl(item.url),
+    })),
+  }));
+}
+
 export function HotListPreviewCard() {
-  const [data, setData] = useState<PlatformHot[]>(() => getCachedData('hotlist-preview') || []);
+  const [data, setData] = useState<PlatformHot[]>(() =>
+    normalizePlatformHot(getCachedData('hotlist-preview') || []),
+  );
   const [loading, setLoading] = useState(false);
 
   const fetchData = async () => {
@@ -51,8 +64,9 @@ export function HotListPreviewCard() {
         },
       ];
 
-      setData(result);
-      setCachedData('hotlist-preview', result);
+      const normalizedResult = normalizePlatformHot(result);
+      setData(normalizedResult);
+      setCachedData('hotlist-preview', normalizedResult);
     } catch (err) {
       console.error(err);
     } finally {
@@ -61,9 +75,7 @@ export function HotListPreviewCard() {
   };
 
   useEffect(() => {
-    if (data.length === 0) {
-      fetchData();
-    }
+    void fetchData();
   }, []);
 
   const platformColors: Record<string, { bg: string; invertInDark?: boolean }> = {
@@ -89,33 +101,58 @@ export function HotListPreviewCard() {
             </div>
             <div className="space-y-1">
               {platform.items.map((item, index) => (
-                <a
-                  key={index}
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-start gap-2 p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group"
-                >
-                  {item.cover ? (
-                    <img
-                      src={item.cover}
-                      alt={item.title}
-                      className="hidden lg:block h-10 w-16 object-cover rounded-sm flex-shrink-0"
-                    />
-                  ) : null}
-                  <span className="text-xs font-medium text-gray-400 mt-0.5">
-                    {index + 1}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-sm truncate group-hover:text-blue-600 dark:group-hover:text-blue-400">
-                      {item.title}
-                    </p>
+                item.url ? (
+                  <a
+                    key={index}
+                    href={item.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-start gap-2 p-2 rounded hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors group"
+                  >
+                    {item.cover ? (
+                      <img
+                        src={item.cover}
+                        alt={item.title}
+                        className="hidden lg:block h-10 w-16 object-cover rounded-sm flex-shrink-0"
+                      />
+                    ) : null}
+                    <span className="text-xs font-medium text-gray-400 mt-0.5">
+                      {index + 1}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm truncate group-hover:text-blue-600 dark:group-hover:text-blue-400">
+                        {item.title}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1 text-xs text-gray-500">
+                      <TrendingUp className="h-3 w-3" />
+                      {item.hot}
+                    </div>
+                  </a>
+                ) : (
+                  <div
+                    key={index}
+                    className="flex items-start gap-2 p-2 rounded bg-gray-50 dark:bg-gray-800/60"
+                  >
+                    {item.cover ? (
+                      <img
+                        src={item.cover}
+                        alt={item.title}
+                        className="hidden lg:block h-10 w-16 object-cover rounded-sm flex-shrink-0"
+                      />
+                    ) : null}
+                    <span className="text-xs font-medium text-gray-400 mt-0.5">
+                      {index + 1}
+                    </span>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm truncate">{item.title}</p>
+                    </div>
+                    <div className="flex items-center gap-1 text-xs text-gray-500">
+                      <TrendingUp className="h-3 w-3" />
+                      {item.hot}
+                    </div>
                   </div>
-                  <div className="flex items-center gap-1 text-xs text-gray-500">
-                    <TrendingUp className="h-3 w-3" />
-                    {item.hot}
-                  </div>
-                </a>
+                )
               ))}
             </div>
           </div>

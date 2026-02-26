@@ -1,4 +1,4 @@
-import { buildSixtyApiUrl, requestSixtyApi } from './client';
+import { buildSixtyApiUrl, normalizeExternalUrl, requestSixtyApi } from './client';
 
 interface TranslateResponse {
   source: {
@@ -319,7 +319,7 @@ export async function fetchFuelPriceData(region?: string): Promise<FuelPriceData
 
   return {
     region: data.region,
-    link: data.link,
+    link: normalizeExternalUrl(data.link),
     updated: data.updated,
     items: (data.items || []).map((item) => ({
       name: item.name,
@@ -354,7 +354,7 @@ export async function queryBaike(word: string): Promise<BaikeData> {
     description: data.description || '',
     abstract: data.abstract || '',
     cover: data.cover || '',
-    link: data.link || '',
+    link: normalizeExternalUrl(data.link),
   };
 }
 

@@ -5,15 +5,25 @@ import { Skeleton } from '../ui/skeleton';
 import { ExternalLink, Loader2 } from 'lucide-react';
 import { getCachedData, setCachedData } from '../../utils/storage';
 import { fetchEpicGamesData, type EpicGameItem } from '../../services/sixty-api/content';
+import { normalizeExternalUrl } from '../../services/sixty-api/client';
+
+function normalizeEpicGames(items: EpicGameItem[]) {
+  return (items || []).map((item) => ({
+    ...item,
+    link: normalizeExternalUrl(item.link),
+  }));
+}
 
 export function EpicGamesCard() {
-  const [data, setData] = useState<EpicGameItem[]>(() => getCachedData('epic-games') || []);
+  const [data, setData] = useState<EpicGameItem[]>(() =>
+    normalizeEpicGames(getCachedData('epic-games') || []),
+  );
   const [loading, setLoading] = useState(false);
 
   const fetchData = async () => {
     setLoading(true);
     try {
-      const result = await fetchEpicGamesData();
+      const result = normalizeEpicGames(await fetchEpicGamesData());
       setData(result);
       setCachedData('epic-games', result);
     } catch (err) {
@@ -24,9 +34,7 @@ export function EpicGamesCard() {
   };
 
   useEffect(() => {
-    if (data.length === 0) {
-      fetchData();
-    }
+    void fetchData();
   }, []);
 
   if (loading && data.length === 0) {
@@ -57,9 +65,11 @@ export function EpicGamesCard() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-start justify-between gap-2 mb-1">
                   <h4 className="font-medium text-sm line-clamp-2">{item.title}</h4>
-                  <a href={item.link} target="_blank" rel="noopener noreferrer">
-                    <ExternalLink className="h-4 w-4 text-gray-400 hover:text-gray-600" />
-                  </a>
+                  {item.link ? (
+                    <a href={item.link} target="_blank" rel="noopener noreferrer">
+                      <ExternalLink className="h-4 w-4 text-gray-400 hover:text-gray-600" />
+                    </a>
+                  ) : null}
                 </div>
                 <div className="flex items-center gap-2 mb-1 flex-wrap">
                   <Badge variant={item.isFreeNow ? 'default' : 'outline'}>

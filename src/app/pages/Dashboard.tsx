@@ -1,23 +1,11 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { useDrag, useDrop } from 'react-dnd';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/ui/card';
 import { Button } from '../components/ui/button';
-import { 
-  RefreshCw, 
-  GripVertical, 
-  Eye, 
-  EyeOff, 
-  Maximize2,
-  Copy,
-  Download,
-  ExternalLink,
-} from 'lucide-react';
-import { getSettings, saveSettings, getCachedData, setCachedData, CardConfig } from '../utils/storage';
+import { RefreshCw, GripVertical, Eye, EyeOff } from 'lucide-react';
+import { getSettings, saveSettings, type CardConfig } from '../utils/storage';
 import { toast } from 'sonner';
-import { Skeleton } from '../components/ui/skeleton';
-import { Badge } from '../components/ui/badge';
 
-// Card components for different types
 import { SixtySecondsCard } from '../components/cards/SixtySecondsCard';
 import { WeatherCard } from '../components/cards/WeatherCard';
 import { AINewsCard } from '../components/cards/AINewsCard';
@@ -31,12 +19,13 @@ import { EpicGamesCard } from '../components/cards/EpicGamesCard';
 interface DraggableCardProps {
   card: CardConfig;
   index: number;
+  isEditMode: boolean;
   moveCard: (dragIndex: number, hoverIndex: number) => void;
   onToggleVisibility: (id: string) => void;
 }
 
-function DraggableCard({ card, index, moveCard, onToggleVisibility }: DraggableCardProps) {
-  const [{ isDragging }, drag, preview] = useDrag({
+function DraggableCard({ card, index, isEditMode, moveCard, onToggleVisibility }: DraggableCardProps) {
+  const [{ isDragging }, drag] = useDrag({
     type: 'CARD',
     item: { index },
     collect: (monitor) => ({
@@ -86,38 +75,31 @@ function DraggableCard({ card, index, moveCard, onToggleVisibility }: DraggableC
   } as const;
 
   const colSpan = sizeColumns[card.size || 'medium'];
+  const showControls = isEditMode;
 
   return (
-    <div
-      ref={(node) => drag(drop(node))}
-      className={`md:col-span-${colSpan} ${
-        isDragging ? 'opacity-50' : ''
-      }`}
-    >
-      <Card className="h-full relative group hover:shadow-lg transition-shadow">
-        <div className="absolute top-2 left-2 opacity-0 group-hover:opacity-100 transition-opacity cursor-move">
+    <div ref={(node) => drag(drop(node))} className={`md:col-span-${colSpan} ${isDragging ? 'opacity-50' : ''}`}>
+      <Card className="group relative h-full transition-shadow hover:shadow-lg">
+        <div
+          className={`absolute left-2 top-2 cursor-move transition-opacity ${
+            showControls ? 'opacity-100' : 'hidden md:block md:opacity-0 md:group-hover:opacity-100'
+          }`}
+        >
           <GripVertical className="h-5 w-5 text-gray-400" />
         </div>
-        <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-          <Button
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={() => onToggleVisibility(card.id)}
-          >
-            {card.visible ? (
-              <Eye className="h-4 w-4" />
-            ) : (
-              <EyeOff className="h-4 w-4" />
-            )}
+        <div
+          className={`absolute right-2 top-2 flex gap-1 transition-opacity ${
+            showControls ? 'opacity-100' : 'hidden md:flex md:opacity-0 md:group-hover:opacity-100'
+          }`}
+        >
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onToggleVisibility(card.id)}>
+            {card.visible ? <Eye className="h-4 w-4" /> : <EyeOff className="h-4 w-4" />}
           </Button>
         </div>
-        <CardHeader className="pt-8">
+        <CardHeader className={showControls ? 'pt-10' : 'pt-6 sm:pt-8'}>
           <CardTitle className="text-lg">{card.title}</CardTitle>
         </CardHeader>
-        <CardContent>
-          {renderCardContent()}
-        </CardContent>
+        <CardContent>{renderCardContent()}</CardContent>
       </Card>
     </div>
   );
@@ -128,12 +110,11 @@ export function Dashboard() {
   const [isEditMode, setIsEditMode] = useState(false);
 
   useEffect(() => {
-    // Show welcome message on first visit
     const hasVisited = localStorage.getItem('has_visited');
     if (!hasVisited) {
-      setTimeout(() => {
-        toast.success('欢迎使用日常仪表盘！', {
-          description: '点击"编辑"按钮可以自定义卡片显示和顺序，拖拽卡片可以调整布局',
+      window.setTimeout(() => {
+        toast.success('欢迎使用日常仪表盘', {
+          description: '点击“编辑”可以调整卡片显隐和顺序',
           duration: 6000,
         });
       }, 500);
@@ -141,23 +122,19 @@ export function Dashboard() {
     }
   }, []);
 
-  const visibleCards = settings.cards
-    .filter(card => card.visible)
-    .sort((a, b) => a.order - b.order);
+  const visibleCards = settings.cards.filter((card) => card.visible).sort((a, b) => a.order - b.order);
 
   const moveCard = (dragIndex: number, hoverIndex: number) => {
     const newCards = [...visibleCards];
     const [removed] = newCards.splice(dragIndex, 1);
     newCards.splice(hoverIndex, 0, removed);
-    
-    // Update order
-    const updatedCards = newCards.map((card, index) => ({
+
+    const updatedCards = newCards.map((card, idx) => ({
       ...card,
-      order: index,
+      order: idx,
     }));
 
-    // Merge with hidden cards
-    const hiddenCards = settings.cards.filter(card => !card.visible);
+    const hiddenCards = settings.cards.filter((card) => !card.visible);
     const allCards = [...updatedCards, ...hiddenCards];
 
     const newSettings = { ...settings, cards: allCards };
@@ -166,13 +143,15 @@ export function Dashboard() {
   };
 
   const toggleVisibility = (id: string) => {
-    const updatedCards = settings.cards.map(card =>
-      card.id === id ? { ...card, visible: !card.visible } : card
+    const updatedCards = settings.cards.map((card) =>
+      card.id === id ? { ...card, visible: !card.visible } : card,
     );
     const newSettings = { ...settings, cards: updatedCards };
     setSettings(newSettings);
     saveSettings(newSettings);
-    toast.success(updatedCards.find(c => c.id === id)?.visible ? '卡片已显示' : '卡片已隐藏');
+
+    const current = updatedCards.find((item) => item.id === id);
+    toast.success(current?.visible ? '卡片已显示' : '卡片已隐藏');
   };
 
   const refreshAll = () => {
@@ -182,25 +161,24 @@ export function Dashboard() {
 
   return (
     <div className="space-y-6">
-      {/* Header Actions */}
-      <div className="flex items-center justify-between flex-wrap gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">仪表盘</h1>
-          <p className="text-gray-600 dark:text-gray-400 mt-1">
-            {new Date().toLocaleDateString('zh-CN', { 
-              year: 'numeric', 
-              month: 'long', 
+          <h1 className="text-2xl font-bold text-gray-900 sm:text-3xl dark:text-white">仪表盘</h1>
+          <p className="mt-1 text-gray-600 dark:text-gray-400">
+            {new Date().toLocaleDateString('zh-CN', {
+              year: 'numeric',
+              month: 'long',
               day: 'numeric',
-              weekday: 'long' 
+              weekday: 'long',
             })}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex w-full gap-2 sm:w-auto">
           <Button
-            variant={isEditMode ? "default" : "outline"}
-            onClick={() => setIsEditMode(!isEditMode)}
+            variant={isEditMode ? 'default' : 'outline'}
+            onClick={() => setIsEditMode((prev) => !prev)}
             size="sm"
-            className="md:text-base"
+            className="flex-1 sm:flex-none md:text-base"
           >
             {isEditMode ? '完成' : '编辑'}
           </Button>
@@ -210,36 +188,31 @@ export function Dashboard() {
         </div>
       </div>
 
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {visibleCards.map((card, index) => (
           <DraggableCard
             key={card.id}
             card={card}
             index={index}
+            isEditMode={isEditMode}
             moveCard={moveCard}
             onToggleVisibility={toggleVisibility}
           />
         ))}
       </div>
 
-      {/* Hidden Cards */}
-      {isEditMode && settings.cards.filter(c => !c.visible).length > 0 && (
+      {isEditMode && settings.cards.filter((card) => !card.visible).length > 0 ? (
         <div className="border-t pt-6">
-          <h2 className="text-xl font-bold mb-4 text-gray-900 dark:text-white">隐藏的卡片</h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <h2 className="mb-4 text-xl font-bold text-gray-900 dark:text-white">隐藏的卡片</h2>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {settings.cards
-              .filter(c => !c.visible)
-              .map(card => (
-                <Card key={card.id} className="opacity-60">
+              .filter((card) => !card.visible)
+              .map((card) => (
+                <Card key={card.id} className="opacity-70">
                   <CardHeader>
-                    <CardTitle className="text-lg flex items-center justify-between">
+                    <CardTitle className="flex items-center justify-between text-lg">
                       {card.title}
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        onClick={() => toggleVisibility(card.id)}
-                      >
+                      <Button variant="ghost" size="icon" onClick={() => toggleVisibility(card.id)}>
                         <Eye className="h-4 w-4" />
                       </Button>
                     </CardTitle>
@@ -248,7 +221,7 @@ export function Dashboard() {
               ))}
           </div>
         </div>
-      )}
+      ) : null}
     </div>
   );
 }
