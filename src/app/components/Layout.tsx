@@ -7,11 +7,13 @@ import {
   Settings as SettingsIcon,
   Moon,
   Sun,
+  Github,
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { useEffect, useState } from 'react';
 
 export function Layout() {
+  const GITHUB_REPO_URL = 'https://github.com/as782/DailyNews';
   const location = useLocation();
   const [theme, setTheme] = useState<'light' | 'dark'>(() => {
     const saved = localStorage.getItem('theme');
@@ -66,9 +68,23 @@ export function Layout() {
               })}
             </nav>
           </div>
-          <Button variant="outline" size="icon" onClick={toggleTheme} className="h-8 w-8 rounded-full sm:h-9 sm:w-9">
-            {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button asChild variant="outline" size="sm" className="h-8 gap-1.5 px-2 sm:h-9 sm:px-3">
+              <a
+                href={GITHUB_REPO_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="GitHub Star"
+                title="GitHub Star"
+              >
+                <Github className="h-4 w-4" />
+                <span className="hidden sm:inline">Star</span>
+              </a>
+            </Button>
+            <Button variant="outline" size="icon" onClick={toggleTheme} className="h-8 w-8 rounded-full sm:h-9 sm:w-9">
+              {theme === 'light' ? <Moon className="h-5 w-5" /> : <Sun className="h-5 w-5" />}
+            </Button>
+          </div>
         </div>
       </header>
 
